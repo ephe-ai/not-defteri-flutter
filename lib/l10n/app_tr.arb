@@ -176,6 +176,8 @@
   "noDeletedFolders": "Silinen klasör yok",
   "deletedFoldersAppear": "Silinen klasörler burada görünecek",
   "emptyTrashFolders": "Çöp kutusundaki tüm klasörleri kalıcı olarak silmek istediğinize emin misiniz?\n\nBu işlem geri alınamaz.",
+  "adPrivacyOptions": "Reklam gizliliği",
+  "adPrivacyOptionsDescription": "Reklamlarla ilgili gizlilik tercihlerini yönet",
   "privacyPolicy": "Gizlilik Politikası",
   "termsOfService": "Kullanım Koşulları",
   "reminder": "Hatırlatıcı",

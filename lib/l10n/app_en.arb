@@ -832,6 +832,8 @@
   "@emptyTrashFolders": {
     "description": "Empty trash folders confirmation message"
   },
+  "adPrivacyOptions": "Ad privacy",
+  "adPrivacyOptionsDescription": "Manage your advertising privacy preferences",
   "privacyPolicy": "Privacy Policy",
   "@privacyPolicy": {
     "description": "Privacy policy link text"

@@ -600,6 +600,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'Çöp kutusundaki tüm klasörleri kalıcı olarak silmek istediğinize emin misiniz?\n\nBu işlem geri alınamaz.';
 
   @override
+  String get adPrivacyOptions => 'Reklam gizliliği';
+
+  @override
+  String get adPrivacyOptionsDescription =>
+      'Reklamlarla ilgili gizlilik tercihlerini yönet';
+
+  @override
   String get privacyPolicy => 'Gizlilik Politikası';
 
   @override

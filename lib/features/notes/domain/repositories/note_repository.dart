@@ -45,7 +45,7 @@ abstract class NoteRepository {
   Future<List<Note>> searchNotes(String query);
 
   /// Notun klasörünü güncelle
-  Future<void> updateNoteFolder(String noteId, String? folderId);
+  Future<bool> updateNoteFolder(String noteId, String? folderId);
 
   /// Klasördeki notları getir
   Future<List<Note>> getNotesByFolder(String folderId);

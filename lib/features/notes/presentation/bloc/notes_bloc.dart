@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:uuid/uuid.dart';
@@ -312,13 +314,26 @@ class NotesBloc extends Bloc<NotesEvent, NotesState> {
     }
   }
 
+  Future<bool> moveNoteToFolder(String noteId, String folderId) {
+    final completion = Completer<bool>();
+    add(UpdateNoteFolder._withCompletion(noteId, folderId, completion));
+    return completion.future;
+  }
+
   /// Notun klasörünü güncelle
   Future<void> _onUpdateNoteFolder(
     UpdateNoteFolder event,
     Emitter<NotesState> emit,
   ) async {
     try {
-      await _repository.updateNoteFolder(event.noteId, event.folderId);
+      final moved = await _repository.updateNoteFolder(
+        event.noteId,
+        event.folderId,
+      );
+      if (!moved) {
+        event._completion?.complete(false);
+        return;
+      }
 
       // Mevcut listeyi güncelle
       if (state is NotesLoaded) {
@@ -328,10 +343,17 @@ class NotesBloc extends Bloc<NotesEvent, NotesState> {
               ? n.copyWith(folderId: event.folderId)
               : n;
         }).toList();
-        emit(NotesLoaded(updatedNotes));
+        emit(
+          NotesLoaded(
+            updatedNotes,
+            searchQuery: (state as NotesLoaded).searchQuery,
+          ),
+        );
       }
+      event._completion?.complete(true);
     } catch (e) {
       emit(NotesError(e.toString()));
+      event._completion?.complete(false);
     }
   }
 

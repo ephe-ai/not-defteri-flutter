@@ -1154,6 +1154,18 @@ abstract class AppLocalizations {
   /// **'Are you sure you want to permanently delete all folders in the trash?\n\nThis action cannot be undone.'**
   String get emptyTrashFolders;
 
+  /// No description provided for @adPrivacyOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad privacy'**
+  String get adPrivacyOptions;
+
+  /// No description provided for @adPrivacyOptionsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your advertising privacy preferences'**
+  String get adPrivacyOptionsDescription;
+
   /// Privacy policy link text
   ///
   /// In en, this message translates to:

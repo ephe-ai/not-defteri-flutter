@@ -129,9 +129,9 @@ class NoteRepositoryImpl implements NoteRepository {
   }
 
   @override
-  Future<void> updateNoteFolder(String noteId, String? folderId) async {
+  Future<bool> updateNoteFolder(String noteId, String? folderId) async {
     try {
-      await _localDataSource.updateNoteFolder(noteId, folderId);
+      return await _localDataSource.updateNoteFolder(noteId, folderId);
     } catch (e) {
       throw Exception('Not klasörü güncellenirken hata oluştu: $e');
     }

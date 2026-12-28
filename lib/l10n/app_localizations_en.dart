@@ -594,6 +594,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Are you sure you want to permanently delete all folders in the trash?\n\nThis action cannot be undone.';
 
   @override
+  String get adPrivacyOptions => 'Ad privacy';
+
+  @override
+  String get adPrivacyOptionsDescription =>
+      'Manage your advertising privacy preferences';
+
+  @override
   String get privacyPolicy => 'Privacy Policy';
 
   @override

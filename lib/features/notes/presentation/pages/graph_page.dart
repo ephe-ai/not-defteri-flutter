@@ -251,6 +251,9 @@ class _FamilyTreeViewGrouped extends StatelessWidget {
     List<String?> sortedKeys,
   ) {
     final widgets = <Widget>[];
+    final itemCount =
+        groupedNotes.values.fold(0, (sum, notes) => sum + notes.length) +
+        sortedKeys.length;
     int totalIndex = 0;
 
     for (int folderIndex = 0; folderIndex < sortedKeys.length; folderIndex++) {
@@ -296,18 +299,11 @@ class _FamilyTreeViewGrouped extends StatelessWidget {
             verticalSpacing +
             noteIndex * (nodeHeight + verticalSpacing);
 
+        final delay = (totalIndex + noteIndex + 1) / itemCount * 0.6;
         widgets.add(
           AnimatedBuilder(
             animation: animationController,
             builder: (context, child) {
-              final delay =
-                  (totalIndex + noteIndex + 1) /
-                  (groupedNotes.values.fold(
-                        0,
-                        (sum, list) => sum + list.length,
-                      ) +
-                      sortedKeys.length) *
-                  0.6;
               final scaleAnimation = CurvedAnimation(
                 parent: animationController,
                 curve: Interval(

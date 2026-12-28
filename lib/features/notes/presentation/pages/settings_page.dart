@@ -2,6 +2,7 @@ import 'package:epheproject/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/services/ad_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/theme_cubit.dart';
 import 'trash_page.dart';
@@ -13,7 +14,9 @@ import 'security_page.dart';
 
 /// Ayarlar sayfası
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({super.key, required this.ads});
+
+  final AdService ads;
 
   @override
   Widget build(BuildContext context) {
@@ -165,6 +168,17 @@ class SettingsPage extends StatelessWidget {
                   );
                 },
               ),
+              if (ads.privacyOptionsRequired) ...[
+                _buildDivider(isDark),
+                _buildSettingsItem(
+                  context,
+                  icon: CupertinoIcons.shield_fill,
+                  iconColor: AppColors.primary,
+                  title: l10n.adPrivacyOptions,
+                  subtitle: l10n.adPrivacyOptionsDescription,
+                  onTap: ads.showPrivacyOptions,
+                ),
+              ],
               _buildDivider(isDark),
               _buildSettingsItem(
                 context,

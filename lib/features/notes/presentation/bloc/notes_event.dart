@@ -129,7 +129,15 @@ class UpdateNoteFolder extends NotesEvent {
   final String noteId;
   final String? folderId;
 
-  const UpdateNoteFolder(this.noteId, this.folderId);
+  final Completer<bool>? _completion;
+
+  const UpdateNoteFolder(this.noteId, this.folderId) : _completion = null;
+
+  const UpdateNoteFolder._withCompletion(
+    this.noteId,
+    this.folderId,
+    this._completion,
+  );
 
   @override
   List<Object?> get props => [noteId, folderId];

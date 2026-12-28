@@ -6,25 +6,34 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/theme_cubit.dart';
+import '../../../../core/services/ad_service.dart';
 import '../../../../core/services/notification_service.dart';
 import '../../domain/entities/note.dart';
 import '../../domain/entities/folder.dart';
 import '../bloc/notes_bloc.dart';
 import '../bloc/folders_bloc.dart';
 import '../widgets/note_card.dart';
+import '../widgets/notes_ad_view.dart';
 import '../widgets/swipeable_note_card.dart';
 import '../widgets/empty_state.dart';
 import 'note_editor_page.dart';
 
+typedef _FolderSelection = ({String id, Future<void> dismissed});
+
 /// Not listesi sayfası
 class NotesListPage extends StatefulWidget {
-  const NotesListPage({super.key});
+  const NotesListPage({super.key, required this.ads, required this.isActive});
+
+  final AdService ads;
+  final bool isActive;
 
   @override
   State<NotesListPage> createState() => _NotesListPageState();
 }
 
 class _NotesListPageState extends State<NotesListPage> {
+  static const _nativeAdPosition = 6;
+
   final TextEditingController _searchController = TextEditingController();
   bool _isSearching = false;
   bool _isGridView = false;
@@ -180,13 +189,8 @@ class _NotesListPageState extends State<NotesListPage> {
 
               if (state is NotesLoaded && state.notes.isNotEmpty)
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  sliver: _isGridView
-                      ? _buildSliverGrid(state.notes)
-                      : _buildSliverList(state.notes),
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  sliver: _buildNotes(state),
                 ),
             ],
           );
@@ -199,6 +203,48 @@ class _NotesListPageState extends State<NotesListPage> {
         },
         child: const Icon(CupertinoIcons.add),
       ),
+    );
+  }
+
+  Widget _buildNotes(NotesLoaded state) {
+    final notes = state.notes;
+    final showNativeAd =
+        !_isSearching &&
+        (state.searchQuery?.isEmpty ?? true) &&
+        notes.length > _nativeAdPosition;
+    Widget buildCards(List<Note> notes) => SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      sliver: _isGridView ? _buildSliverGrid(notes) : _buildSliverList(notes),
+    );
+
+    if (!showNativeAd) return buildCards(notes);
+
+    return SliverMainAxisGroup(
+      slivers: [
+        buildCards(notes.sublist(0, _nativeAdPosition)),
+        if (widget.isActive && widget.ads.canShowAds)
+          SliverToBoxAdapter(
+            child: SafeArea(
+              top: false,
+              bottom: false,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final extraWidth =
+                      constraints.maxWidth - NotesAdView.nativeMinWidth;
+                  if (extraWidth < 0) return const SizedBox.shrink();
+
+                  return Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: (extraWidth / 2).clamp(0.0, 16.0),
+                    ),
+                    child: NotesAdView.native(widget.ads),
+                  );
+                },
+              ),
+            ),
+          ),
+        buildCards(notes.sublist(_nativeAdPosition)),
+      ],
     );
   }
 
@@ -456,11 +502,16 @@ class _NotesListPageState extends State<NotesListPage> {
   }
 
   /// Klasör seçim sheet
-  void _showFolderSelectionSheet(BuildContext context, Note note) {
+  Future<void> _showFolderSelectionSheet(
+    BuildContext context,
+    Note note,
+  ) async {
     final l10n = AppLocalizations.of(context)!;
     final isDark = context.read<ThemeCubit>().isDark;
 
-    showModalBottomSheet(
+    final bloc = context.read<NotesBloc>();
+    final notesRoute = ModalRoute.of(context);
+    final selection = await showModalBottomSheet<_FolderSelection>(
       context: context,
       backgroundColor: isDark ? AppColors.darkSurface : AppColors.lightSurface,
       shape: const RoundedRectangleBorder(
@@ -593,10 +644,15 @@ class _NotesListPageState extends State<NotesListPage> {
                                     )
                                   : null,
                               onTap: () {
-                                Navigator.pop(sheetContext);
-                                context.read<NotesBloc>().add(
-                                  UpdateNoteFolder(note.id, folder.id),
-                                );
+                                final route = ModalRoute.of(sheetContext);
+                                if (isSelected || route == null) {
+                                  Navigator.pop(sheetContext);
+                                  return;
+                                }
+                                Navigator.pop<_FolderSelection>(sheetContext, (
+                                  id: folder.id,
+                                  dismissed: route.completed,
+                                ));
                               },
                             );
                           },
@@ -610,6 +666,13 @@ class _NotesListPageState extends State<NotesListPage> {
         );
       },
     );
+
+    if (selection == null || !mounted) return;
+    final moved = await bloc.moveNoteToFolder(note.id, selection.id);
+    await selection.dismissed;
+    if (moved && mounted && widget.isActive && notesRoute?.isCurrent == true) {
+      await widget.ads.showFolderMoveAd();
+    }
   }
 
   /// Arşivleme onay bottom sheet

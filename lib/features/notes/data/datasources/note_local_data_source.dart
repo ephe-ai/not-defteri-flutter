@@ -394,14 +394,15 @@ class NoteLocalDataSource {
   }
 
   /// Notun klasörünü güncelle
-  Future<void> updateNoteFolder(String noteId, String? folderId) async {
+  Future<bool> updateNoteFolder(String noteId, String? folderId) async {
     final db = await _dbHelper.database;
-    await db.update(
+    final updatedRows = await db.update(
       AppConstants.notesTable,
       {'folderId': folderId},
-      where: 'id = ?',
-      whereArgs: [noteId],
+      where: 'id = ? AND isDeleted = 0 AND folderId IS NOT ?',
+      whereArgs: [noteId, folderId],
     );
+    return updatedRows > 0;
   }
 
   /// Klasördeki notları getir
